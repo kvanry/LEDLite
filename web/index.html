@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLEDESP Web Config</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a1a; color: #e0e0e0; margin: 0; padding: 0; display: flex; justify-content: center; min-height: 100vh; }
+        .container { width: 100%; max-width: 500px; background: #2d2d2d; padding: 25px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); margin: 20px; height: fit-content; }
+        h1 { text-align: center; color: #00adb5; margin-top: 0; font-weight: 300; letter-spacing: 2px; }
+        .tabs { display: flex; background: #252525; border-radius: 8px; padding: 4px; margin-bottom: 25px; }
+        .tab { flex: 1; padding: 10px; cursor: pointer; border: none; background: none; color: #888; font-size: 14px; border-radius: 6px; transition: all 0.2s; }
+        .tab.active { background: #3d3d3d; color: #00adb5; font-weight: bold; }
+        .content { display: none; animation: fadeIn 0.3s; }
+        .content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .form-group { margin-bottom: 18px; }
+        label { display: block; margin-bottom: 6px; color: #aaa; font-size: 13px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #444; background: #1e1e1e; color: #fff; border-radius: 6px; box-sizing: border-box; font-size: 14px; outline: none; transition: border-color 0.2s; }
+        input:focus, select:focus { border-color: #00adb5; }
+        
+        .checkbox-group { display: flex; align-items: center; cursor: pointer; }
+        .checkbox-group input { width: auto; margin-right: 12px; }
+        .checkbox-group label { margin-bottom: 0; cursor: pointer; }
+        
+        .list-container { margin-top: 10px; }
+        .list-item { background: #3d3d3d; padding: 12px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #00adb5; }
+        .item-info { flex: 1; }
+        .item-name { font-weight: bold; color: #fff; margin-bottom: 4px; }
+        .item-details { font-size: 12px; color: #aaa; }
+        .item-actions { display: flex; gap: 8px; }
+        .btn-small { width: auto; padding: 6px 10px; font-size: 12px; margin-top: 0; }
+        .btn-danger { background: #cf6679; }
+        .btn-danger:hover { background: #e07a8b; }
+        .btn-secondary { background: #444; }
+        .btn-secondary:hover { background: #555; }
+        
+        .form-card { background: #353535; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #444; }
+        .prop-tag { display: inline-block; background: #00adb533; color: #00adb5; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-right: 5px; margin-top: 5px; }
+        
+        hr { border: 0; border-top: 1px solid #444; margin: 25px 0; }
+        h3 { margin-top: 0; color: #00adb5; font-size: 18px; font-weight: 400; }
+        
+        button { width: 100%; padding: 12px; background: #00adb5; border: none; color: #fff; font-size: 16px; border-radius: 6px; cursor: pointer; transition: background 0.2s, transform 0.1s; font-weight: 600; margin-top: 10px; }
+        button:hover { background: #00c2cb; }
+        button:active { transform: scale(0.98); }
+        
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 12px 24px; border-radius: 30px; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; font-size: 14px; transition: opacity 0.3s; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CLEDESP</h1>
+        <div class="tabs">
+            <button class="tab active" data-tab="wireless">Wireless</button>
+            <button class="tab" data-tab="props">Props</button>
+            <button class="tab" data-tab="effects">Effects</button>
+        </div>
+
+        <div id="wireless" class="content active">
+            <h3>WiFi Access Point</h3>
+            <div class="form-group">
+                <label>SSID</label>
+                <input type="text" id="apSsid">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="apPassword" placeholder="Leave empty for open">
+            </div>
+            <div class="form-group checkbox-group">
+                <input type="checkbox" id="hideAp">
+                <label for="hideAp">Hide Access Point</label>
+            </div>
+            
+            <hr>
+            <h3>WiFi Station (Client)</h3>
+            <div class="form-group">
+                <label>SSID</label>
+                <input type="text" id="staSsid" placeholder="Your network name">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="staPassword" placeholder="Your network password">
+            </div>
+            <div class="form-group">
+                <label>Authentication Type</label>
+                <select id="staAuthType">
+                    <option value="0">Open</option>
+                    <option value="1">WEP</option>
+                    <option value="2">WPA PSK</option>
+                    <option value="3">WPA2 PSK</option>
+                    <option value="4">WPA/WPA2 PSK</option>
+                    <option value="6">WPA2/WPA3 PSK</option>
+                </select>
+            </div>
+            
+            <hr>
+            <h3>General</h3>
+            <div class="form-group">
+                <label>AP Behavior</label>
+                <select id="apBehavior">
+                    <option value="0">Never Open</option>
+                    <option value="1">Hidden</option>
+                    <option value="2">Open on Failure</option>
+                </select>
+            </div>
+            <button id="saveBtn">Save Settings</button>
+        </div>
+
+        <div id="props" class="content">
+            <div id="propsListSection">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin-bottom: 0;">Props</h3>
+                    <button id="addPropBtn" class="btn-small" style="width: auto; margin-top: 0;">+ Add Prop</button>
+                </div>
+                <div id="propsList" class="list-container">
+                    <!-- Props will be injected here -->
+                </div>
+            </div>
+
+            <div id="propForm" class="form-card" style="display: none;">
+                <h3 id="propFormTitle">Add Prop</h3>
+                <input type="hidden" id="propIndex">
+                <div class="form-group">
+                    <label>ID</label>
+                    <input type="text" id="propId" placeholder="e.g. strip1">
+                </div>
+                <div class="form-group">
+                    <label>LED Type</label>
+                    <select id="propType">
+                        <option value="0">WS2811</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Color Order</label>
+                    <select id="propColorOrder">
+                        <option value="RGB">RGB</option>
+                        <option value="GRB">GRB</option>
+                        <option value="BRG">BRG</option>
+                        <option value="RGBW">RGBW</option>
+                        <option value="GRBW">GRBW</option>
+                    </select>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Pixel Count</label>
+                        <input type="number" id="propPixelCount" value="100">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Chans/Pixel</label>
+                        <input type="number" id="propChansPerPixel" value="3">
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <div class="form-group" style="flex: 1;">
+                        <label>Offset (Pixels)</label>
+                        <input type="number" id="propOffset" value="0">
+                    </div>
+                    <div class="form-group" style="flex: 1;">
+                        <label>Trailing (Pixels)</label>
+                        <input type="number" id="propTrailing" value="0">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Brightness (0-255)</label>
+                    <input type="number" id="propBrightness" value="255" min="0" max="255">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="savePropActionBtn" class="btn-small">Save</button>
+                    <button id="cancelPropBtn" class="btn-small btn-secondary">Cancel</button>
+                </div>
+            </div>
+
+            <hr>
+
+            <div id="portsListSection">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h3 style="margin-bottom: 0;">Ports</h3>
+                    <button id="addPortBtn" class="btn-small" style="width: auto; margin-top: 0;">+ Add Port</button>
+                </div>
+                <div id="portsList" class="list-container">
+                    <!-- Ports will be injected here -->
+                </div>
+            </div>
+
+            <div id="portForm" class="form-card" style="display: none;">
+                <h3 id="portFormTitle">Add Port</h3>
+                <input type="hidden" id="portIndex">
+                <div class="form-group">
+                    <label>Pin</label>
+                    <input type="number" id="portPin" placeholder="e.g. 16">
+                </div>
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" id="portName" placeholder="e.g. Output 1">
+                </div>
+                <div class="form-group">
+                    <label>Attached Props</label>
+                    <div id="portPropsSelection" style="background: #1e1e1e; padding: 10px; border-radius: 6px; border: 1px solid #444; max-height: 150px; overflow-y: auto;">
+                        <!-- Checkboxes for props will be injected here -->
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="savePortActionBtn" class="btn-small">Save</button>
+                    <button id="cancelPortBtn" class="btn-small btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="effects" class="content">
+            <h3>Effects</h3>
+            <p style="color: #888;">Settings for effects will appear here.</p>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        let props = [];
+        let ports = [];
+        
+        document.querySelectorAll('.tab').forEach(button => {
+            button.onclick = () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+                button.classList.add('active');
+                $(button.dataset.tab).classList.add('active');
+                if (button.dataset.tab === 'props') {
+                    renderProps();
+                    renderPorts();
+                }
+            };
+        });
+
+        async function loadSettings() {
+            try {
+                // Load WiFi
+                const wifiRes = await fetch('/api/wifi');
+                if (wifiRes.ok) {
+                    const data = await wifiRes.json();
+                    $('apSsid').value = data.apSsid || '';
+                    $('apPassword').value = data.apPassword || '';
+                    $('hideAp').checked = !!data.hideAp;
+                    $('staSsid').value = data.staSsid || '';
+                    $('staPassword').value = data.staPassword || '';
+                    $('staAuthType').value = data.staAuthType !== undefined ? data.staAuthType : 3;
+                    $('apBehavior').value = data.apBehavior !== undefined ? data.apBehavior : 0;
+                }
+
+                // Load Props
+                const propsRes = await fetch('/api/props');
+                if (propsRes.ok) {
+                    props = await propsRes.json();
+                    renderProps();
+                }
+
+                // Load Ports
+                const portsRes = await fetch('/api/ports');
+                if (portsRes.ok) {
+                    ports = await portsRes.json();
+                    renderPorts();
+                }
+            } catch (e) {
+                showToast('Failed to load settings', true);
+            }
+        }
+
+        // Props Management
+        function renderProps() {
+            const list = $('propsList');
+            list.innerHTML = '';
+            props.forEach((prop, index) => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${prop.id}</div>
+                        <div class="item-details">${prop.pixelCount} LEDs, ${prop.colorOrder}, Offset: ${prop.offset}, Trailing: ${prop.trailing}, Brightness: ${prop.brightness !== undefined ? prop.brightness : 255}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-small btn-secondary" onclick="editProp(${index})">Edit</button>
+                        <button class="btn-small btn-danger" onclick="deleteProp(${index})">Delete</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        $('addPropBtn').onclick = () => showPropForm();
+
+        function showPropForm(index = -1) {
+            $('propsListSection').style.display = 'none';
+            $('propForm').style.display = 'block';
+            if (index >= 0) {
+                const p = props[index];
+                $('propFormTitle').innerText = 'Edit Prop';
+                $('propIndex').value = index;
+                $('propId').value = p.id;
+                $('propType').value = p.type;
+                $('propColorOrder').value = p.colorOrder;
+                $('propPixelCount').value = p.pixelCount;
+                $('propChansPerPixel').value = p.channelsPerPixel;
+                $('propOffset').value = p.offset;
+                $('propTrailing').value = p.trailing;
+                $('propBrightness').value = p.brightness !== undefined ? p.brightness : 255;
+            } else {
+                $('propFormTitle').innerText = 'Add Prop';
+                $('propIndex').value = -1;
+                $('propId').value = 'strip' + (props.length + 1);
+                $('propType').value = 0;
+                $('propColorOrder').value = 'RGB';
+                $('propPixelCount').value = 100;
+                $('propChansPerPixel').value = 3;
+                $('propOffset').value = 0;
+                $('propTrailing').value = 0;
+                $('propBrightness').value = 255;
+            }
+        }
+
+        window.editProp = index => showPropForm(index);
+
+        $('cancelPropBtn').onclick = () => {
+            $('propForm').style.display = 'none';
+            $('propsListSection').style.display = 'block';
+        };
+
+        $('savePropActionBtn').onclick = async () => {
+            const index = parseInt($('propIndex').value);
+            const prop = {
+                id: $('propId').value,
+                type: parseInt($('propType').value),
+                colorOrder: $('propColorOrder').value,
+                pixelCount: parseInt($('propPixelCount').value),
+                channelsPerPixel: parseInt($('propChansPerPixel').value),
+                offset: parseInt($('propOffset').value),
+                trailing: parseInt($('propTrailing').value),
+                brightness: parseInt($('propBrightness').value)
+            };
+
+            if (index >= 0) {
+                props[index] = prop;
+            } else {
+                props.push(prop);
+            }
+
+            if (await savePropsToServer()) {
+                $('propForm').style.display = 'none';
+                $('propsListSection').style.display = 'block';
+                renderProps();
+            }
+        };
+
+        window.deleteProp = async index => {
+            if (confirm('Delete this prop?')) {
+                props.splice(index, 1);
+                await savePropsToServer();
+                renderProps();
+            }
+        };
+
+        async function savePropsToServer() {
+            try {
+                const res = await fetch('/api/props', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(props)
+                });
+                if (res.ok) {
+                    showToast('Props saved successfully!');
+                    return true;
+                } else {
+                    const err = await res.json();
+                    showToast('Error: ' + (err.error || 'Failed to save'), true);
+                }
+            } catch (e) {
+                showToast('Network error while saving props', true);
+            }
+            return false;
+        }
+
+        // Ports Management
+        function renderPorts() {
+            const list = $('portsList');
+            list.innerHTML = '';
+            ports.forEach((port, index) => {
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                const portProps = port.props || [];
+                let propTags = portProps.map(id => `<span class="prop-tag">${id}</span>`).join('');
+                item.innerHTML = `
+                    <div class="item-info">
+                        <div class="item-name">${port.name || ('Pin ' + port.pin)}</div>
+                        <div class="item-details">Pin: ${port.pin}</div>
+                        <div class="item-props">${propTags}</div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-small btn-secondary" onclick="editPort(${index})">Edit</button>
+                        <button class="btn-small btn-danger" onclick="deletePort(${index})">Delete</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        $('addPortBtn').onclick = () => showPortForm();
+
+        function showPortForm(index = -1) {
+            $('portsListSection').style.display = 'none';
+            $('portForm').style.display = 'block';
+            
+            // Render prop selection
+            const selection = $('portPropsSelection');
+            selection.innerHTML = '';
+            props.forEach(prop => {
+                const div = document.createElement('div');
+                div.className = 'checkbox-group';
+                div.style.marginBottom = '5px';
+                const checked = index >= 0 && (ports[index].props || []).includes(prop.id) ? 'checked' : '';
+                div.innerHTML = `
+                    <input type="checkbox" id="portProp_${prop.id}" value="${prop.id}" ${checked}>
+                    <label for="portProp_${prop.id}">${prop.id} (${prop.pixelCount} LEDs)</label>
+                `;
+                selection.appendChild(div);
+            });
+
+            if (index >= 0) {
+                const p = ports[index];
+                $('portFormTitle').innerText = 'Edit Port';
+                $('portIndex').value = index;
+                $('portPin').value = p.pin;
+                $('portName').value = p.name || '';
+            } else {
+                $('portFormTitle').innerText = 'Add Port';
+                $('portIndex').value = -1;
+                $('portPin').value = '';
+                $('portName').value = '';
+            }
+        }
+
+        window.editPort = index => showPortForm(index);
+
+        $('cancelPortBtn').onclick = () => {
+            $('portForm').style.display = 'none';
+            $('portsListSection').style.display = 'block';
+        };
+
+        $('savePortActionBtn').onclick = async () => {
+            const index = parseInt($('portIndex').value);
+            const selectedProps = [];
+            document.querySelectorAll('#portPropsSelection input:checked').forEach(cb => {
+                selectedProps.push(cb.value);
+            });
+
+            const port = {
+                pin: parseInt($('portPin').value),
+                name: $('portName').value,
+                props: selectedProps
+            };
+
+            if (index >= 0) {
+                ports[index] = port;
+            } else {
+                ports.push(port);
+            }
+
+            if (await savePortsToServer()) {
+                $('portForm').style.display = 'none';
+                $('portsListSection').style.display = 'block';
+                renderPorts();
+            }
+        };
+
+        window.deletePort = async index => {
+            if (confirm('Delete this port?')) {
+                ports.splice(index, 1);
+                await savePortsToServer();
+                renderPorts();
+            }
+        };
+
+        async function savePortsToServer() {
+            try {
+                const res = await fetch('/api/ports', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(ports)
+                });
+                if (res.ok) {
+                    showToast('Ports saved successfully!');
+                    return true;
+                } else {
+                    const err = await res.json();
+                    showToast('Error: ' + (err.error || 'Failed to save'), true);
+                }
+            } catch (e) {
+                showToast('Network error while saving ports', true);
+            }
+            return false;
+        }
+
+        $('saveBtn').onclick = async () => {
+            const data = {
+                apSsid: $('apSsid').value,
+                apPassword: $('apPassword').value,
+                hideAp: $('hideAp').checked,
+                staSsid: $('staSsid').value,
+                staPassword: $('staPassword').value,
+                staAuthType: parseInt($('staAuthType').value),
+                apBehavior: parseInt($('apBehavior').value)
+            };
+
+            try {
+                const res = await fetch('/api/wifi', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    showToast('WiFi settings saved successfully!');
+                } else {
+                    const err = await res.json();
+                    showToast('Error: ' + (err.error || 'Failed to save'), true);
+                }
+            } catch (e) {
+                showToast('Network error while saving', true);
+            }
+        };
+
+        function showToast(msg, error = false) {
+            const toast = $('toast');
+            toast.innerText = msg;
+            toast.style.background = error ? '#cf6679' : '#03dac6';
+            toast.style.color = '#000';
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }
+
+        window.onload = loadSettings;
+    </script>
+</body>
+</html>
